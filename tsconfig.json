@@ -17,12 +17,15 @@
     "isolatedModules": true,
     "resolveJsonModule": true,
     "esModuleInterop": true,
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "jsx": "react-jsx"
   },
   "include": [
-    "src", "server-src-game.ts",
-    "tests",
+    "src",
+    "server-src-game.ts",
+    "tests/unit",
     "vite.config.ts"
   ]
 }

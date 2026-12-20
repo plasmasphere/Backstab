@@ -1,23 +1,22 @@
-# BACKSTAB — Trust nobody. Blame everybody.
+# Dubbing Kadai
 
-Party game for 2–10 players. 4 rounds, 24 challenges, secret objectives, alliances, abilities, chaos events.
+Tamil Cinema. Your Voice. Your Chaos. A multiplayer dubbing party game: friends join a private room, get character roles, dub a muted scene with their own microphones at the same server-timed moment, then replay everyone's takes together and vote.
 
-## Run locally
-```bash
-npm install
-npm run dev        # http://localhost:5173  (add ?fast=1 for short timers in practice mode)
-npm test           # 151 tests
-npm run build
-```
-Practice mode (simulated players) works with no configuration. Online rooms need the Supabase backend below.
+## How it works
+- **Frontend:** Vite + React + TypeScript + Tailwind (`src/dk/*`). Hash routes, no server rendering.
+- **Backend:** the existing Supabase project. All writes go through `SECURITY DEFINER` RPCs (`dk_*`); clients only have `SELECT` under RLS. Realtime pushes room, chat, session and track changes.
+- **Timing:** the DB hands out a start time 8 seconds ahead; each browser estimates its clock offset from `dk_server_time()` and starts at that shared moment.
+- **Recording:** each performer records only their own mic in the browser (`MediaRecorder`), keeps the take in IndexedDB, uploads it to the private `dk-recordings` bucket with retries, and registers it. The replay mixes all takes in the browser against the scene clock. There is no live voice transport.
+- **Scenes:** four original sketch scripts are seeded (no third-party footage). Scenes with video need `rights_status = verified` before they can be published (enforced by a DB constraint).
 
-## Online backend (Supabase)
-1. Create a project; apply `supabase/migrations/*.sql`.
-2. Enable **anonymous sign-ins** (Authentication → Sign In / Providers).
-3. `npm run build:function`, then deploy `supabase/functions/game` with verify-JWT **on**
-   (`supabase functions deploy game --project-ref <ref>`).
-4. Put the project URL and publishable key in `.env.local` / Vercel env: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
-   Never put the service-role key in the frontend; the Edge Function receives it from Supabase automatically.
+## Setup
+1. Apply `supabase/migrations/*.sql` (rollback for the dubbing migration: `supabase/rollback/`).
+2. Enable anonymous sign-ins (Authentication, Sign In / Providers).
+3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (public values) in Vercel.
+4. To make someone a scene admin: `insert into public.dk_admins(user_id) values ('<auth user id>');` (the id is shown in Supabase Auth, or by `dk_my_stats()`).
 
-## Architecture
-See `ARCHITECTURE.md` (engine, state machine, contracts) and `HANDOFF.md` (status, limitations, next steps).
+## Develop
+`npm run dev`, `npm test`, `npm run build`.
+
+## Not built yet
+Server-side FFmpeg mixing, Scene Hunter (TMDB / YouTube discovery and ingestion), email login, public room browser. The earlier BACKSTAB card-game engine remains in `src/engine`, `src/server` and `api/game.js` but is not routed.
