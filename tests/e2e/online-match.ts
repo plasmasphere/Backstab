@@ -63,6 +63,7 @@ while (Date.now() - t0 < MAX_MS) {
       }
     }
   }
+  for (const p of players) await call(p, { action: 'heartbeat', roomId });
   await call(players[0], { action: 'advance', roomId });
   const key = `${round}:${phase}`;
   if (key !== lastKey) { log('phase', key); lastKey = key; }
