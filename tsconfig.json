@@ -21,7 +21,7 @@
     "jsx": "react-jsx"
   },
   "include": [
-    "src", "api",
+    "src", "server-src-game.ts",
     "tests",
     "vite.config.ts"
   ]

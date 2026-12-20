@@ -1,8 +1,8 @@
 // BACKSTAB authoritative game server as a Vercel Function.
 // The service-role key is read ONLY from the server environment (SUPABASE_SERVICE_ROLE_KEY); it never reaches the browser.
 import { createClient } from '@supabase/supabase-js';
-import { handle } from '../src/server/handlers';
-import { makeStore } from '../src/server/supabaseStore';
+import { handle } from './src/server/handlers';
+import { makeStore } from './src/server/supabaseStore';
 
 const url = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
