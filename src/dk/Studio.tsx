@@ -8,6 +8,8 @@ import { activeLines, charactersOf, formatClock, isAssigned, nextLine, phaseAt }
 import { uploadTake } from './upload';
 import type { UploadState } from './upload';
 import { Avatar, Btn, Chat, ErrorLine } from './ui/Common';
+import { SceneVideo } from './ui/SceneVideo';
+import type { VideoCtl } from './replay';
 import type { Room } from './types';
 import type { RoomState } from './useRoom';
 
@@ -21,7 +23,7 @@ export function Studio({ s, uid }: { s: RoomState & { room: Room }; uid: string 
   const [micOn, setMicOn] = useState(true);
   const [upload, setUpload] = useState<UploadState>('idle');
   const [err, setErr] = useState<string | null>(null);
-  const video = useRef<HTMLVideoElement>(null);
+  const video = useRef<VideoCtl>(null);
   const stream = useRef<MediaStream | null>(null);
   const recorder = useRef<TakeRecorder | null>(null);
   const meter = useRef<ReturnType<typeof createMeter> | null>(null);
@@ -108,12 +110,9 @@ export function Studio({ s, uid }: { s: RoomState & { room: Room }; uid: string 
 
   // Video follows the shared clock (always muted)
   useEffect(() => {
-    const v = video.current;
-    if (!v || !scene?.video_url || phase !== 'live') return;
-    v.muted = true;
-    if (Math.abs(v.currentTime * 1000 - pos) > 600) v.currentTime = pos / 1000;
-    if (v.paused) void v.play().catch(() => {});
-  }, [phase, pos, scene?.video_url]);
+    if (phase === 'live') video.current?.sync(pos);
+    else if (phase === 'ended') video.current?.pause();
+  }, [phase, Math.floor(pos / 500)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const retry = async () => {
     const p = retryTake.current;
@@ -135,7 +134,7 @@ export function Studio({ s, uid }: { s: RoomState & { room: Room }; uid: string 
     <div className="grid gap-5 pt-4 lg:grid-cols-[1.6fr_1fr]">
       <div className="space-y-4">
         <div className="dk-stage relative aspect-video overflow-hidden">
-          {scene.video_url && <video ref={video} src={scene.video_url} muted playsInline className="absolute inset-0 size-full object-cover" aria-label="Muted scene video" />}
+          <SceneVideo ref={video} scene={scene} />
           <div className="absolute inset-0 flex flex-col items-center justify-end p-4 text-center">
             {phase === 'countdown' && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60">

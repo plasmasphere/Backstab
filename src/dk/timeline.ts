@@ -37,3 +37,28 @@ export const validRoomCode = (s: string): boolean => /^[A-Z0-9]{5}$/.test(s);
 export function trackPath(roomId: string, sessionId: string, userId: string, ext: string): string {
   return `${roomId}/${sessionId}/${userId}.${ext}`;
 }
+
+/** Extracts the 11-character video id from a youtube.com or youtu.be link (watch, shorts, embed, live). */
+export function youtubeId(input: string): string | null {
+  const t = input.trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(t)) return t;
+  try {
+    const u = new URL(t);
+    const host = u.hostname.replace(/^www\.|^m\./, '');
+    let id: string | null = null;
+    if (host === 'youtu.be') id = u.pathname.split('/')[1] ?? null;
+    else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      if (u.pathname === '/watch') id = u.searchParams.get('v');
+      else { const m = /^\/(shorts|embed|live|v)\/([^/?]+)/.exec(u.pathname); id = m?.[2] ?? null; }
+    }
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  } catch { return null; }
+}
+
+/** Seconds from "90", "1:30" or "1:02:03". Returns null when it is not a time. */
+export function parseTimestamp(input: string): number | null {
+  const t = input.trim();
+  if (/^\d+$/.test(t)) return Number(t);
+  const m = /^(?:(\d+):)?(\d{1,2}):(\d{2})$/.exec(t);
+  return m ? Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3]) : null;
+}

@@ -1,5 +1,8 @@
 import { trackPlan } from './timeline';
 
+/** Anything that shows the muted scene video and can follow the scene clock (a file video or the YouTube player). */
+export interface VideoCtl { sync(posMs: number): void; seek(posMs: number): void; play(): void; pause(): void }
+
 export interface ReplayTrack { userId: string; url: string; offsetMs: number }
 
 /** Plays every recorded take against one shared scene clock. The original video (if any) is always muted. */
@@ -12,13 +15,12 @@ export class ReplayEngine {
   private raf = 0;
   onTick: (posMs: number, playing: boolean) => void = () => {};
 
-  constructor(private tracks: ReplayTrack[], private durationMs: number, private video: HTMLVideoElement | null) {
+  constructor(private tracks: ReplayTrack[], private durationMs: number, private video: VideoCtl | null) {
     for (const t of tracks) {
       const a = new Audio(t.url);
       a.preload = 'auto';
       this.audios.set(t.userId, a);
     }
-    if (video) video.muted = true;
   }
 
   get position(): number { return this.playing ? performance.now() - this.base : this.pos; }
@@ -36,7 +38,7 @@ export class ReplayEngine {
       if (plan.delayMs > 0) this.timers.push(setTimeout(go, plan.delayMs));
       else go();
     }
-    if (this.video) { this.video.currentTime = posMs / 1000; void this.video.play().catch(() => {}); }
+    if (this.video) { this.video.seek(posMs); this.video.play(); }
   }
 
   play(): void {

@@ -75,3 +75,27 @@ describe('router and errors', () => {
     expect(friendly({ message: 'weird' })).toMatch(/Something went wrong/);
   });
 });
+
+import { parseTimestamp, youtubeId } from '../../src/dk/timeline';
+describe('youtube helpers', () => {
+  it('extracts ids from the common link shapes', () => {
+    const id = '9d4AG8Z7aVk';
+    expect(youtubeId(`https://www.youtube.com/watch?v=${id}&t=10s`)).toBe(id);
+    expect(youtubeId(`https://youtu.be/${id}?si=abc`)).toBe(id);
+    expect(youtubeId(`https://m.youtube.com/shorts/${id}`)).toBe(id);
+    expect(youtubeId(`https://www.youtube.com/embed/${id}`)).toBe(id);
+    expect(youtubeId(id)).toBe(id);
+  });
+  it('rejects other hosts and junk', () => {
+    expect(youtubeId('https://evil.com/watch?v=9d4AG8Z7aVk')).toBeNull();
+    expect(youtubeId('https://www.youtube.com/watch?v=short')).toBeNull();
+    expect(youtubeId('not a url')).toBeNull();
+  });
+  it('parses timestamps', () => {
+    expect(parseTimestamp('90')).toBe(90);
+    expect(parseTimestamp('1:30')).toBe(90);
+    expect(parseTimestamp('1:02:03')).toBe(3723);
+    expect(parseTimestamp('abc')).toBeNull();
+    expect(parseTimestamp('1:5')).toBeNull();
+  });
+});

@@ -3,6 +3,8 @@ import { Pause, Play, RotateCcw } from 'lucide-react';
 import { api, friendly } from './api';
 import { sb } from './supabase';
 import { ReplayEngine } from './replay';
+import type { VideoCtl } from './replay';
+import { SceneVideo } from './ui/SceneVideo';
 import { activeLines, formatClock } from './timeline';
 import { Avatar, Btn, Chat, ErrorLine, Spinner } from './ui/Common';
 import { CATEGORIES } from './types';
@@ -20,7 +22,7 @@ export function Replay({ s, uid }: { s: RoomState & { room: Room }; uid: string 
   const [busy, setBusy] = useState(false);
   const [results, setResults] = useState<Results | null>(null);
   const [mine, setMine] = useState<Record<string, string>>({});
-  const video = useRef<HTMLVideoElement>(null);
+  const video = useRef<VideoCtl>(null);
   const engine = useRef<ReplayEngine | null>(null);
   const trackKey = tracks.map((t) => t.id + t.storage_path).sort().join(',');
 
@@ -77,7 +79,7 @@ export function Replay({ s, uid }: { s: RoomState & { room: Room }; uid: string 
     <div className="grid gap-5 pt-4 lg:grid-cols-[1.6fr_1fr]">
       <div className="space-y-4">
         <div className="dk-stage relative aspect-video overflow-hidden">
-          {scene.video_url && <video ref={video} src={scene.video_url} muted playsInline className="absolute inset-0 size-full object-cover" aria-label="Muted scene video" />}
+          <SceneVideo ref={video} scene={scene} />
           <div className="absolute inset-x-0 bottom-0 space-y-1.5 p-3 text-center">
             {active.map((l) => <p key={l.id} className="rounded-lg bg-black/70 px-3 py-2 text-base sm:text-xl"><span className="font-bold text-gold">{characters.find((c) => c.id === l.character_id)?.name}: </span>{l.text}</p>)}
           </div>

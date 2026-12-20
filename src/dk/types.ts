@@ -9,7 +9,8 @@ export interface Player {
 export interface Scene {
   id: string; title: string; movie_title: string | null; release_year: number | null; language: string; mode_ids: string[];
   description: string; video_url: string | null; poster_url: string | null; duration_ms: number;
-  status: 'draft' | 'published' | 'rejected'; rights_status: 'unverified' | 'verified' | 'rejected'; rights_note: string; source_url: string | null;
+  status: 'draft' | 'published' | 'rejected'; rights_status: 'unverified' | 'verified' | 'embedded' | 'rejected'; rights_note: string; source_url: string | null;
+  video_provider: 'file' | 'youtube'; video_start_ms: number;
 }
 export interface Character { id: string; scene_id: string; name: string; description: string; sort: number }
 export interface Line { id: string; scene_id: string; character_id: string; start_ms: number; end_ms: number; text: string; sort: number }
